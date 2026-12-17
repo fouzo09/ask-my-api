@@ -1,0 +1,83 @@
+openapi: 3.1.0
+info:
+  title: Shop API
+  version: "2.0"
+  description: Orders and refunds.
+servers:
+  - url: https://api.shop.test
+security:
+  - ApiKey: []
+paths:
+  /orders/{orderId}:
+    parameters:
+      - name: orderId
+        in: path
+        required: true
+        schema: {type: string}
+      - name: expand
+        in: query
+        schema: {type: string}
+        description: path level
+    get:
+      operationId: getOrder
+      tags: [orders]
+      summary: Get an order
+      parameters:
+        - name: expand
+          in: query
+          schema: {type: boolean}
+          description: operation level
+      responses:
+        "200":
+          description: The order
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Order"}
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Error"}
+  /refunds:
+    post:
+      summary: Refund an order
+      security: [{}]
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [orderId]
+              properties:
+                orderId: {type: string}
+                proof: {type: string, format: binary}
+      responses:
+        "201": {description: Created}
+components:
+  securitySchemes:
+    ApiKey: {type: apiKey, in: header, name: X-API-KEY}
+  schemas:
+    Order:
+      type: object
+      required: [id]
+      properties:
+        id: {type: string}
+        note: {type: [string, "null"]}
+        status: {type: string, enum: [paid, refunded, paid]}
+        lines:
+          type: array
+          items: {$ref: "#/components/schemas/Line"}
+        parent: {$ref: "#/components/schemas/Order"}
+        payment:
+          oneOf:
+            - {type: object, properties: {card: {type: string}}}
+            - {type: object, properties: {iban: {type: string}}}
+    Line:
+      type: object
+      properties:
+        sku: {type: string}
+        qty: {type: integer, nullable: true}
+    Error:
+      type: object
+      properties:
+        code: {type: string}

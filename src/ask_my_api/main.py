@@ -2,7 +2,7 @@ import anthropic
 import chromadb
 from sentence_transformers import SentenceTransformer
 
-SECTION_TITLES = ("Paramètres :", "Corps de la requête :", "Réponses :")
+from ask_my_api.spec import load_spec, parse
 
 
 SYSTEM_PROMPT = """Tu es l'assistant de la documentation de l'API de paiement Djomy.
@@ -27,31 +27,17 @@ Informations communes à toute l'API :
 """
 
 
-def split_text_file_chunks(file_path):
-    """Split the file into chunks, one per operation, with its metadata."""
-    file_content = open(file_path, encoding="utf-8").read()
-    separator = "\n" + "=" * 80 + "\n"
-    blocks = file_content.split(separator)
-
-    chunks = []
-    for block in blocks[1:]:          # [1:] skips the API header
-        lines = block.split("\n")
-        method, path = lines[0].split(" ")
-
-        # header = everything before the first section (parameters, body, responses)
-        header = []
-        for line in lines:
-            if line in SECTION_TITLES:
-                break
-            header.append(line)
-
-        chunks.append({
-            "text": block,                      # full text, for the LLM
-            "search_text": "\n".join(header),   # short text, for the embedding
-            "method": method,
-            "path": path,
-        })
-    return chunks
+def operations_to_chunks(operations):
+    """One chunk per operation, with its metadata."""
+    return [
+        {
+            "text": op.full_text(),           # full text, for the LLM
+            "search_text": op.search_text(),  # short text, for the embedding
+            "method": op.method,
+            "path": op.path,
+        }
+        for op in operations
+    ]
 
 
 def index_chunks(model, collection, chunks):
@@ -105,7 +91,8 @@ if __name__ == "__main__":
     client = chromadb.PersistentClient(path="storage/chroma")
     collection = client.get_or_create_collection("api_docs")
 
-    chunks = split_text_file_chunks("storage/openapi.txt")
+    info, operations = parse(load_spec("storage/openapi.json"))
+    chunks = operations_to_chunks(operations)
     index_chunks(model, collection, chunks)
 
 
