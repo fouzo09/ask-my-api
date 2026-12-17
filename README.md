@@ -9,19 +9,9 @@ The project ships configured for the Djomy payment API as an example; see [Use i
 
 ## How it works
 
-<table align="center">
-  <tr>
-    <td align="center" width="120"><img src="https://cdn.simpleicons.org/openapiinitiative" width="48" height="48" alt="OpenAPI"><br><b>OpenAPI spec</b><br><sub><code>openapi.json</code></sub></td>
-    <td align="center">➜</td>
-    <td align="center" width="120"><img src="https://cdn.simpleicons.org/python" width="48" height="48" alt="Python"><br><b>Text conversion</b><br><sub>1 block per operation</sub></td>
-    <td align="center">➜</td>
-    <td align="center" width="120"><img src="https://cdn.simpleicons.org/huggingface" width="48" height="48" alt="Hugging Face"><br><b>Embeddings</b><br><sub>multilingual-e5-small</sub></td>
-    <td align="center">➜</td>
-    <td align="center" width="120"><img src="assets/chroma.png" width="48" height="48" alt="ChromaDB"><br><b>ChromaDB</b><br><sub>top 5 operations</sub></td>
-    <td align="center">➜</td>
-    <td align="center" width="120"><img src="https://cdn.simpleicons.org/claude" width="48" height="48" alt="Claude"><br><b>Claude</b><br><sub>writes the answer</sub></td>
-  </tr>
-</table>
+<p align="center">
+  <img src="assets/how-it-works.svg" alt="OpenAPI spec → text conversion (Python) → embeddings (Hugging Face) → ChromaDB → Claude">
+</p>
 
 Your question is embedded with the same model, ChromaDB returns the 5 closest operations, and Claude answers from them.
 
