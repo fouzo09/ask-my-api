@@ -1,7 +1,11 @@
-# doc-chat
+# ask-my-api
 
-Command-line assistant that answers questions about the **Djomy** payment API documentation.
-It uses semantic search (RAG): the operations of the OpenAPI spec are indexed in a vector database, then the most relevant passages are sent to Claude to write the answer.
+Command-line assistant that answers questions about **any REST API**, from its OpenAPI spec.
+Give it your API's `openapi.json`, run it on your own machine, and ask questions such as "How do I create a payment link?" or "Write the Python code to refund an order".
+
+It uses semantic search (RAG): the operations of the OpenAPI spec are indexed in a local vector database, then the most relevant passages are sent to Claude to write the answer.
+
+The project ships configured for the Djomy payment API as an example; see [Use it with your own API](#use-it-with-your-own-api) to point it at yours.
 
 ## How it works
 
@@ -43,7 +47,7 @@ export ANTHROPIC_API_KEY="sk-ant-..."
 
 ## Usage
 
-1. Put the OpenAPI spec in `storage/openapi.json`.
+1. Put your OpenAPI spec (JSON format) in `storage/openapi.json`.
    The `storage/` folder is not versioned: it holds the spec, the generated text and the vector database.
 
 2. Generate the text version:
@@ -66,12 +70,24 @@ export ANTHROPIC_API_KEY="sk-ant-..."
    Question (vide pour quitter) : Comment créer un lien de paiement ?
    ```
 
-   The assistant's prompts and answers are in French, the language of the Djomy documentation.
+   The prompts are in French by default; see below to change them.
+
+## Use it with your own API
+
+Everything about the API comes from the spec, except the system prompt. Open `main.py` and edit `SYSTEM_PROMPT`:
+
+1. **API name**: replace "l'API de paiement Djomy" with the name of your API.
+2. **Common information**: replace the "Informations communes à toute l'API" section with what applies to all your endpoints and is not obvious from the spec, such as how authentication works or the shape of error responses. You can delete it if your spec already covers this.
+3. **Language** (optional): the prompt, the rules and the question prompt are in French. Translate them if you want the assistant to work in another language.
+
+Then follow the [Usage](#usage) steps with your spec. The index is updated from the spec on every start.
+
+> If you switch to a different API, delete `storage/chroma/` first so that operations from the previous spec are not mixed into the search results.
 
 ## Project structure
 
 ```
-doc-chat/
+ask-my-api/
 ├── main.py              # indexing + search + question loop
 ├── openapi_to_txt.py    # OpenAPI JSON -> text conversion
 └── storage/             # not versioned
