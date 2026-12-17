@@ -2,8 +2,10 @@ import anthropic
 import chromadb
 from sentence_transformers import SentenceTransformer
 
-from ask_my_api.index import index_chunks, operations_to_chunks, search
+from ask_my_api.index import collection_name, open_collection, search, sync
 from ask_my_api.spec import load_spec, parse
+
+EMBEDDING_MODEL = "intfloat/multilingual-e5-small"
 
 SYSTEM_PROMPT = """Tu es l'assistant de la documentation de l'API de paiement Djomy.
 
@@ -36,25 +38,26 @@ def answer(llm, model, collection, question):
         model="claude-haiku-5-5",
         max_tokens=5000,
         system=SYSTEM_PROMPT,
-        messages=[{
-            "role": "user",
-            "content": f"Extraits de documentation :\n\n{context}\n\nQuestion : {question}",
-        }],
+        messages=[
+            {
+                "role": "user",
+                "content": f"Extraits de documentation :\n\n{context}\n\nQuestion : {question}",
+            }
+        ],
     )
     return "".join(block.text for block in message.content if block.type == "text")
 
 
 if __name__ == "__main__":
-    model = SentenceTransformer("intfloat/multilingual-e5-small")
+    model = SentenceTransformer(EMBEDDING_MODEL)
     llm = anthropic.Anthropic()
 
-    client = chromadb.PersistentClient(path="storage/chroma")
-    collection = client.get_or_create_collection("api_docs")
-
     info, operations = parse(load_spec("storage/openapi.json"))
-    chunks = operations_to_chunks(operations)
-    index_chunks(model, collection, chunks)
 
+    client = chromadb.PersistentClient(path="storage/chroma")
+    collection = open_collection(client, collection_name(info.title), EMBEDDING_MODEL)
+    counts = sync(model, collection, operations)
+    print("Index: " + ", ".join(f"{n} {label}" for label, n in counts.items()))
 
     while question := input("Question (vide pour quitter) : ").strip():
         print(answer(llm, model, collection, question))
