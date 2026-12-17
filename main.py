@@ -16,7 +16,7 @@ Règles :
 - Tu ne vois qu'une partie de la documentation : ne dis jamais qu'un endpoint
   est « le seul » ou qu'une fonctionnalité n'existe pas dans l'API ; dis
   seulement qu'elle n'apparaît pas dans les extraits fournis.
-Est
+
 Informations communes à toute l'API :
 - Authentification : en-tête X-API-KEY au format clientId:signature, où
   signature = HMAC-SHA256(clientId, clientSecret) en hexadécimal.
@@ -95,8 +95,6 @@ def answer(llm, model, collection, question):
             "content": f"Extraits de documentation :\n\n{context}\n\nQuestion : {question}",
         }],
     )
-    print("stop_reason:", message.stop_reason)
-    print("blocks:", [block.type for block in message.content])
     return "".join(block.text for block in message.content if block.type == "text")
 
 
