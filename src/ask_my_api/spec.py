@@ -1,8 +1,8 @@
 """Convertit un fichier OpenAPI JSON en texte lisible (un bloc par opération).
 
 Usage :
-    python openapi_to_txt.py openapi.json                 -> écrit openapi.txt
-    python openapi_to_txt.py openapi.json sortie.txt      -> écrit sortie.txt
+    python spec.py openapi.json                 -> écrit openapi.txt
+    python spec.py openapi.json sortie.txt      -> écrit sortie.txt
 """
 
 import json
