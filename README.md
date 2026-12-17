@@ -22,7 +22,7 @@ Claude is instructed to answer only from the retrieved passages, to cite the end
 
 ## Requirements
 
-- Python 3.9 or later
+- Python 3.10 or later
 - An Anthropic API key
 
 ## Installation
@@ -30,7 +30,7 @@ Claude is instructed to answer only from the retrieved passages, to cite the end
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
-pip install anthropic chromadb sentence-transformers pyyaml
+pip install -e .
 ```
 
 On first run, the embedding model `intfloat/multilingual-e5-small` is downloaded from Hugging Face.
@@ -51,7 +51,7 @@ Run every command from the project root: the paths to `storage/` are relative to
 2. Start the assistant:
 
    ```bash
-   PYTHONPATH=src python -m ask_my_api.main
+   python -m ask_my_api.main
    ```
 
    The index is updated on every start. Type your question and press Enter. Leave the line empty to quit.
@@ -77,14 +77,15 @@ Then follow the [Usage](#usage) steps with your spec. The index is updated from 
 ## Tests
 
 ```bash
-pip install pytest
-PYTHONPATH=src python -m pytest tests
+pip install -e ".[dev]"
+pytest
 ```
 
 ## Project structure
 
 ```
 ask-my-api/
+├── pyproject.toml       # package, dependencies
 ├── src/ask_my_api/
 │   ├── main.py          # indexing + search + question loop
 │   └── spec.py          # OpenAPI spec loading and parsing
